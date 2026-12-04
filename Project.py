@@ -1,5 +1,8 @@
 
 import streamlit as st
+from io import BytesIO
+from zipfile import ZipFile, ZIP_DEFLATED
+from xml.sax.saxutils import escape
 
 st.set_page_config(
     page_title="My Student App",
@@ -460,6 +463,242 @@ st.markdown(
         border-color: #81799F !important;
     }}
 
+    /* FINAL CONTRAST FIX: prevent dark text from sitting on dark surfaces */
+    .stApp,
+    .stApp p, .stApp span, .stApp label, .stApp li,
+    .stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp h5, .stApp h6,
+    .stApp [data-testid="stMarkdownContainer"],
+    .stApp [data-testid="stCaptionContainer"],
+    .stApp [data-testid="stMetricLabel"],
+    .stApp [data-testid="stMetricValue"],
+    .stApp [data-testid="stDataFrame"],
+    .stApp [data-testid="stTable"] {{
+        color: #293241 !important;
+        -webkit-text-fill-color: #293241 !important;
+        text-shadow: none !important;
+    }}
+
+    /* Keep content panels light so dark text is always readable */
+    .stApp [data-testid="stVerticalBlockBorderWrapper"],
+    .stApp [data-testid="stExpander"],
+    .stApp [data-testid="stPopover"],
+    .stApp [data-testid="stDataFrame"],
+    .stApp [data-testid="stTable"] {{
+        background-color: rgba(255, 255, 255, 0.97) !important;
+        color: #293241 !important;
+        border-color: #DCE2EB !important;
+    }}
+
+    /* Inputs retain dark text on their light input backgrounds */
+    .stApp input, .stApp textarea,
+    .stApp [data-baseweb="select"] *,
+    .stApp [data-testid="stNumberInput"] *,
+    .stApp [data-testid="stTextInput"] *,
+    .stApp [data-testid="stTextArea"] * {{
+        color: #293241 !important;
+        -webkit-text-fill-color: #293241 !important;
+    }}
+
+    /* Preserve white text on primary buttons */
+    .stApp [data-testid="stBaseButton-primary"],
+    .stApp [data-testid="stBaseButton-primary"] *,
+    .stApp button[kind="primary"],
+    .stApp button[kind="primary"] * {{
+        color: #FFFFFF !important;
+        -webkit-text-fill-color: #FFFFFF !important;
+    }}
+
+
+    /* FINAL FIX FOR TODO + MONEY DASHBOARD CONTRAST */
+    /* Date fields were inheriting a dark background with dark text. */
+    .stApp input[type="date"],
+    .stApp [data-testid="stDateInput"] input,
+    .stApp [data-testid="stDateInput"] input[type="text"] {{
+        background: #FFFFFF !important;
+        background-color: #FFFFFF !important;
+        color: #293241 !important;
+        -webkit-text-fill-color: #293241 !important;
+        border: 1px solid #D6DDE8 !important;
+        opacity: 1 !important;
+    }}
+
+    .stApp input[type="date"]::-webkit-datetime-edit,
+    .stApp input[type="date"]::-webkit-datetime-edit-fields-wrapper,
+    .stApp input[type="date"]::-webkit-datetime-edit-text,
+    .stApp input[type="date"]::-webkit-datetime-edit-month-field,
+    .stApp input[type="date"]::-webkit-datetime-edit-day-field,
+    .stApp input[type="date"]::-webkit-datetime-edit-year-field {{
+        color: #293241 !important;
+        -webkit-text-fill-color: #293241 !important;
+    }}
+
+    .stApp input[type="date"]::-webkit-calendar-picker-indicator {{
+        opacity: 0.8 !important;
+        filter: none !important;
+    }}
+
+    /* Make regular action buttons light with dark readable labels. */
+    .stApp [data-testid="stBaseButton-secondary"],
+    .stApp button[kind="secondary"],
+    .stApp [data-testid="stBaseButton-secondary"] *,
+    .stApp button[kind="secondary"] * {{
+        background-color: #EAE8F5 !important;
+        color: #293241 !important;
+        -webkit-text-fill-color: #293241 !important;
+        border-color: #D5D0EA !important;
+        opacity: 1 !important;
+    }}
+
+    /* Expander title bars stay light instead of using a dark header. */
+    .stApp [data-testid="stExpander"] details,
+    .stApp [data-testid="stExpander"] summary,
+    .stApp [data-testid="stExpander"] summary:hover,
+    .stApp [data-testid="stExpander"] summary span,
+    .stApp [data-testid="stExpander"] summary p {{
+        background: #FFFFFF !important;
+        background-color: #FFFFFF !important;
+        color: #293241 !important;
+        -webkit-text-fill-color: #293241 !important;
+        opacity: 1 !important;
+    }}
+
+    .stApp [data-testid="stExpander"] svg {{
+        color: #293241 !important;
+        fill: #293241 !important;
+    }}
+
+    /* Keep primary buttons visibly distinct with white text. */
+    .stApp [data-testid="stBaseButton-primary"],
+    .stApp [data-testid="stBaseButton-primary"] *,
+    .stApp button[kind="primary"],
+    .stApp button[kind="primary"] * {{
+        background-color: #6558A6 !important;
+        color: #FFFFFF !important;
+        -webkit-text-fill-color: #FFFFFF !important;
+        border-color: #6558A6 !important;
+        opacity: 1 !important;
+    }}
+
+    /* LAST OVERRIDE: high-contrast To-Do and Money Dashboard controls */
+    /* Keep labels and helper text dark on the white form/panel surfaces. */
+    .stApp [data-testid="stVerticalBlockBorderWrapper"] label,
+    .stApp [data-testid="stVerticalBlockBorderWrapper"] label *,
+    .stApp [data-testid="stForm"] label,
+    .stApp [data-testid="stForm"] label *,
+    .stApp [data-testid="stExpander"] summary,
+    .stApp [data-testid="stExpander"] summary *,
+    .stApp [data-testid="stExpander"] summary p,
+    .stApp [data-testid="stExpander"] summary span {{
+        color: #202938 !important;
+        -webkit-text-fill-color: #202938 !important;
+        opacity: 1 !important;
+        text-shadow: none !important;
+    }}
+
+    /* Streamlit form submit buttons: light lavender with dark, visible text. */
+    .stApp [data-testid="stFormSubmitButton"] button,
+    .stApp [data-testid="stFormSubmitButton"] button *,
+    .stApp [data-testid="stBaseButton-secondary"],
+    .stApp [data-testid="stBaseButton-secondary"] * {{
+        background: #E9E5F5 !important;
+        background-color: #E9E5F5 !important;
+        color: #25213A !important;
+        -webkit-text-fill-color: #25213A !important;
+        border: 1px solid #BDB4DC !important;
+        opacity: 1 !important;
+        text-shadow: none !important;
+    }}
+
+    /* Date widgets: force a light native control and dark date digits. */
+    .stApp [data-testid="stDateInput"],
+    .stApp [data-testid="stDateInput"] > div,
+    .stApp [data-testid="stDateInput"] [data-baseweb="input"],
+    .stApp [data-testid="stDateInput"] input,
+    .stApp input[type="date"] {{
+        background: #FFFFFF !important;
+        background-color: #FFFFFF !important;
+        color: #202938 !important;
+        -webkit-text-fill-color: #202938 !important;
+        color-scheme: light !important;
+        opacity: 1 !important;
+        text-shadow: none !important;
+    }}
+
+    .stApp input[type="date"]::-webkit-datetime-edit,
+    .stApp input[type="date"]::-webkit-datetime-edit-fields-wrapper,
+    .stApp input[type="date"]::-webkit-datetime-edit-text,
+    .stApp input[type="date"]::-webkit-datetime-edit-month-field,
+    .stApp input[type="date"]::-webkit-datetime-edit-day-field,
+    .stApp input[type="date"]::-webkit-datetime-edit-year-field {{
+        color: #202938 !important;
+        -webkit-text-fill-color: #202938 !important;
+        opacity: 1 !important;
+    }}
+
+    /* Make input values readable, including number fields. */
+    .stApp [data-testid="stForm"] input,
+    .stApp [data-testid="stForm"] textarea,
+    .stApp [data-testid="stForm"] [data-baseweb="select"] *,
+    .stApp [data-testid="stNumberInput"] input {{
+        background-color: #FFFFFF !important;
+        color: #202938 !important;
+        -webkit-text-fill-color: #202938 !important;
+        opacity: 1 !important;
+    }}
+
+    /* FINAL OVERRIDES FOR TO-DO + MONEY INPUTS (Streamlit BaseWeb controls) */
+    .stApp [data-testid="stDateInput"] [data-baseweb="input"],
+    .stApp [data-testid="stDateInput"] [data-baseweb="input"] > div,
+    .stApp [data-testid="stDateInput"] input,
+    .stApp [data-testid="stDateInput"] input:hover,
+    .stApp [data-testid="stDateInput"] input:focus {{
+        background: #FFFFFF !important;
+        background-color: #FFFFFF !important;
+        color: #202938 !important;
+        -webkit-text-fill-color: #202938 !important;
+        border-color: #AEB8C8 !important;
+        opacity: 1 !important;
+        color-scheme: light !important;
+        box-shadow: none !important;
+    }}
+    .stApp [data-testid="stDateInput"] svg,
+    .stApp [data-testid="stDateInput"] button {{
+        color: #202938 !important;
+        fill: #202938 !important;
+        background: #FFFFFF !important;
+    }}
+    .stApp [data-testid="stFormSubmitButton"] button,
+    .stApp [data-testid="stFormSubmitButton"] button p,
+    .stApp [data-testid="stFormSubmitButton"] button span,
+    .stApp [data-testid="stFormSubmitButton"] button div {{
+        background: #6558A6 !important;
+        background-color: #6558A6 !important;
+        color: #FFFFFF !important;
+        -webkit-text-fill-color: #FFFFFF !important;
+        border: 1px solid #51458F !important;
+        opacity: 1 !important;
+        font-weight: 700 !important;
+        text-shadow: none !important;
+    }}
+    .stApp [data-testid="stFormSubmitButton"] button:hover {{
+        background: #51458F !important;
+    }}
+    /* Light table surfaces and dark table text */
+    .money-light-table {{
+        width: 100%; border-collapse: collapse; background: #FFFFFF;
+        color: #202938; border: 1px solid #D6DDE8; border-radius: 10px;
+        overflow: hidden; margin: 0.4rem 0 1rem 0;
+    }}
+    .money-light-table th {{
+        background: #EAE8F5; color: #25213A; text-align: left;
+        padding: 11px 12px; border-bottom: 1px solid #D6DDE8;
+    }}
+    .money-light-table td {{
+        background: #FFFFFF; color: #202938; padding: 10px 12px;
+        border-bottom: 1px solid #E5E9F0;
+    }}
+    .money-light-table tr:last-child td {{ border-bottom: none; }}
+
     </style>
     """,
     unsafe_allow_html=True
@@ -505,7 +744,7 @@ with st.container(border=True):
     with st.form("add_todo_form", clear_on_submit=True):
         task_text = st.text_input("New task", placeholder="Example: Finish math homework")
         task_due = st.date_input("Due date")
-        add_task = st.form_submit_button("➕ Add Task", use_container_width=True)
+        add_task = st.form_submit_button("➕ Add Task", use_container_width=True, type="primary")
 
         if add_task:
             if task_text.strip():
@@ -548,9 +787,98 @@ with st.container(border=True):
         st.info("Your task list is empty. Add your first task above.")
 
 
+def create_money_excel(transactions):
+    """Create a real .xlsx workbook using only Python's standard library."""
+    columns = ["Date", "Description", "Type", "Income (Rp)", "Expense (Rp)"]
+    total_income = sum(int(item.get("Income (Rp)", 0) or 0) for item in transactions)
+    total_expenses = sum(int(item.get("Expense (Rp)", 0) or 0) for item in transactions)
+    balance = total_income - total_expenses
+
+    def column_letter(number):
+        result = ""
+        while number:
+            number, remainder = divmod(number - 1, 26)
+            result = chr(65 + remainder) + result
+        return result
+
+    def make_sheet(rows):
+        xml_rows = []
+        for row_number, row in enumerate(rows, start=1):
+            cells = []
+            for col_number, value in enumerate(row, start=1):
+                ref = f"{column_letter(col_number)}{row_number}"
+                if isinstance(value, (int, float)) and not isinstance(value, bool):
+                    cells.append(f'<c r="{ref}"><v>{value}</v></c>')
+                else:
+                    safe_value = escape("" if value is None else str(value))
+                    cells.append(f'<c r="{ref}" t="inlineStr"><is><t xml:space="preserve">{safe_value}</t></is></c>')
+            xml_rows.append(f'<row r="{row_number}">' + "".join(cells) + "</row>")
+        last_col = column_letter(max((len(row) for row in rows), default=1))
+        last_row = max(len(rows), 1)
+        return ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+                '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+                f'<dimension ref="A1:{last_col}{last_row}"/>'
+                '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'
+                '<sheetFormatPr defaultRowHeight="18"/><sheetData>' + "".join(xml_rows) +
+                '</sheetData><autoFilter ref="A1:' + last_col + str(last_row) + '"/>'
+                '</worksheet>')
+
+    history_rows = [columns]
+    for item in reversed(transactions):
+        history_rows.append([item.get(col, 0 if col in ("Income (Rp)", "Expense (Rp)") else "") for col in columns])
+    summary_rows = [
+        ["Description", "Amount (Rp)"],
+        ["Total allowance / income", total_income],
+        ["Total expenses", total_expenses],
+        ["Remaining balance", balance],
+    ]
+
+    output = BytesIO()
+    with ZipFile(output, "w", ZIP_DEFLATED) as workbook:
+        workbook.writestr("[Content_Types].xml", '''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+<Default Extension="xml" ContentType="application/xml"/>
+<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+<Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+</Types>''')
+        workbook.writestr("_rels/.rels", '''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>''')
+        workbook.writestr("xl/workbook.xml", '''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+<sheets><sheet name="Transaction History" sheetId="1" r:id="rId1"/><sheet name="Money Summary" sheetId="2" r:id="rId2"/></sheets>
+</workbook>''')
+        workbook.writestr("xl/_rels/workbook.xml.rels", '''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/>
+</Relationships>''')
+        workbook.writestr("xl/worksheets/sheet1.xml", make_sheet(history_rows))
+        workbook.writestr("xl/worksheets/sheet2.xml", make_sheet(summary_rows))
+    output.seek(0)
+    return output.getvalue()
+
+
 # ============================================================
 # MONEY DASHBOARD
 # ============================================================
+
+def show_money_table(rows, columns):
+    """Render a high-contrast light HTML table instead of a dark dataframe."""
+    import html
+    header = "".join(f"<th>{html.escape(str(col))}</th>" for col in columns)
+    body_rows = []
+    for row in rows:
+        cells = "".join(f"<td>{html.escape(str(row.get(col, '')))}</td>" for col in columns)
+        body_rows.append(f"<tr>{cells}</tr>")
+    body = "".join(body_rows) if body_rows else f'<tr><td colspan="{len(columns)}">No records yet</td></tr>'
+    st.markdown(
+        f'<table class="money-light-table"><thead><tr>{header}</tr></thead><tbody>{body}</tbody></table>',
+        unsafe_allow_html=True
+    )
 
 st.markdown('<div id="money"></div>', unsafe_allow_html=True)
 st.divider()
@@ -577,7 +905,8 @@ with st.container(border=True):
             allowance_date = st.date_input("Date received", key="allowance_date")
             allowance_submit = st.form_submit_button(
                 "Add Allowance",
-                use_container_width=True
+                use_container_width=True,
+                type="primary"
             )
             if allowance_submit:
                 if allowance_source.strip() and allowance_amount > 0:
@@ -613,7 +942,8 @@ with st.container(border=True):
             expense_date = st.date_input("Date spent", key="expense_date")
             expense_submit = st.form_submit_button(
                 "Add Expense",
-                use_container_width=True
+                use_container_width=True,
+                type="primary"
             )
             if expense_submit:
                 if expense_description.strip() and expense_amount > 0:
@@ -646,25 +976,31 @@ with st.container(border=True):
         {"Description": "Total expenses", "Amount (Rp)": total_expenses},
         {"Description": "Remaining balance", "Amount (Rp)": balance}
     ]
-    st.dataframe(
-        __import__("pandas").DataFrame(dashboard_rows),
-        use_container_width=True,
-        hide_index=True
-    )
+    show_money_table(dashboard_rows, ["Description", "Amount (Rp)"])
 
     st.markdown("### 🧾 Transaction History")
     if transactions:
         history = list(reversed(transactions))
-        st.dataframe(
-            __import__("pandas").DataFrame(history),
-            use_container_width=True,
-            hide_index=True
-        )
+        show_money_table(history, ["Date", "Description", "Type", "Income (Rp)", "Expense (Rp)"])
+
         if st.button("🗑️ Clear Transaction History", key="clear_money_history"):
             st.session_state.money_transactions = []
             st.rerun()
     else:
         st.info("No transactions yet. Add an allowance or expense to get started.")
+
+    # Always show the Excel download control, even before the first transaction.
+    excel_file = create_money_excel(transactions)
+    st.download_button(
+        label="📥 Save Transactions to Excel",
+        data=excel_file,
+        file_name="money_transactions.xlsx",
+        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        key="download_money_excel",
+        type="primary",
+        use_container_width=True,
+        help="Download your transaction history and money summary as an Excel workbook."
+    )
 
     st.caption("Amounts are shown in Indonesian Rupiah (Rp). Records remain available during this app session.")
 
@@ -1677,214 +2013,340 @@ with st.container(border=True):
 
 
 
-# ============================================================
-# FINAL HIGH-CONTRAST THEME — ALL WORDING AND BUTTONS VISIBLE
-# ============================================================
+# FINAL THEME OVERRIDE: make every interactive button purple.
 st.markdown("""
 <style>
-/* Global readable typography over the app background image */
-.stApp,
-.stApp [data-testid="stAppViewContainer"],
-.stApp [data-testid="stMain"] {
-    color: #FFFFFF !important;
-}
-
-/* Text on the background: bright white with a strong dark shadow */
-.stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp h5, .stApp h6,
-.stApp p, .stApp li, .stApp label,
-.stApp [data-testid="stMarkdownContainer"],
-.stApp [data-testid="stMarkdownContainer"] *,
-.stApp [data-testid="stWidgetLabel"],
-.stApp [data-testid="stWidgetLabel"] *,
-.stApp [data-testid="stCaptionContainer"],
-.stApp [data-testid="stCaptionContainer"] *,
-.stApp [data-testid="stExpander"] summary,
-.stApp [data-testid="stExpander"] summary *,
-.stApp [data-testid="stMetricLabel"],
-.stApp [data-testid="stMetricValue"],
-.stApp [data-testid="stMetricValue"] * {
-    color: #FFFFFF !important;
-    -webkit-text-fill-color: #FFFFFF !important;
-    text-shadow: 1px 2px 4px #111018, -1px -1px 2px #111018 !important;
-    opacity: 1 !important;
-}
-
-/* Inputs and select fields: white surface, dark text */
-.stApp input,
-.stApp textarea,
-.stApp [data-baseweb="input"] input,
-.stApp [data-baseweb="textarea"] textarea,
-.stApp [data-testid="stDateInput"] input,
-.stApp [data-testid="stNumberInput"] input,
-.stApp [data-baseweb="select"] > div {
-    background: #FFFFFF !important;
-    color: #202033 !important;
-    -webkit-text-fill-color: #202033 !important;
-    text-shadow: none !important;
-    border-color: #7652D6 !important;
-    opacity: 1 !important;
-}
-.stApp input::placeholder,
-.stApp textarea::placeholder {
-    color: #555568 !important;
-    -webkit-text-fill-color: #555568 !important;
-    opacity: 1 !important;
-}
-
-/* All interactive buttons: purple with bold white labels */
+/* Main Streamlit buttons, including form submit, download, and custom buttons */
 .stApp button,
 .stApp [data-testid="stButton"] button,
 .stApp [data-testid="stFormSubmitButton"] button,
 .stApp [data-testid="stDownloadButton"] button,
-.stApp [data-testid="stDateInput"] button,
-.stApp [data-testid="stTimeInput"] button,
-.stApp [data-testid="stPopover"] button,
 .stApp [data-testid="stBaseButton-primary"],
-.stApp [data-testid="stBaseButton-secondary"] {
-    background: #7652D6 !important;
-    background-color: #7652D6 !important;
+.stApp [data-testid="stBaseButton-secondary"],
+.stApp [data-testid="stPopover"] button,
+.stApp [data-testid="stDateInput"] button,
+.stApp [data-testid="stTimeInput"] button {
+    background-color: #7B5CE1 !important;
+    background: #7B5CE1 !important;
     color: #FFFFFF !important;
     -webkit-text-fill-color: #FFFFFF !important;
-    border: 2px solid #5638B5 !important;
+    border: 1px solid #6846D5 !important;
     border-radius: 9px !important;
-    font-weight: 700 !important;
     opacity: 1 !important;
-    text-shadow: none !important;
 }
+
+/* Ensure nested button labels and icons are also visible */
 .stApp button *,
 .stApp [data-testid="stBaseButton-primary"] *,
 .stApp [data-testid="stBaseButton-secondary"] * {
     color: #FFFFFF !important;
     -webkit-text-fill-color: #FFFFFF !important;
     fill: #FFFFFF !important;
-    stroke: #FFFFFF !important;
-    opacity: 1 !important;
 }
+
+/* Hover, keyboard focus, and pressed states */
 .stApp button:hover,
 .stApp [data-testid="stBaseButton-primary"]:hover,
 .stApp [data-testid="stBaseButton-secondary"]:hover {
-    background: #5638B5 !important;
-    background-color: #5638B5 !important;
-}
-
-/* Calendar popover: white surface and dark readable dates */
-div[data-baseweb="calendar"],
-div[data-baseweb="calendar"] *,
-div[data-baseweb="popover"] [role="option"] {
-    background-color: #FFFFFF;
-    color: #202033 !important;
-    -webkit-text-fill-color: #202033 !important;
-    text-shadow: none !important;
-}
-div[data-baseweb="calendar"] button[aria-selected="true"] {
-    background: #7652D6 !important;
+    background-color: #6846D5 !important;
+    background: #6846D5 !important;
+    border-color: #5635C4 !important;
     color: #FFFFFF !important;
     -webkit-text-fill-color: #FFFFFF !important;
 }
 
-/* Tables: white background and dark text */
-.stApp [data-testid="stDataFrame"],
-.stApp [data-testid="stTable"],
-.stApp [data-testid="stDataFrame"] *,
-.stApp [data-testid="stTable"] *,
-.stApp table,
-.stApp table * {
-    color: #202033 !important;
-    -webkit-text-fill-color: #202033 !important;
-    text-shadow: none !important;
-}
-.stApp [data-testid="stTable"],
-.stApp table {
-    background: #FFFFFF !important;
+.stApp button:focus,
+.stApp button:focus-visible,
+.stApp button:active {
+    outline: 2px solid #B9A8FF !important;
+    outline-offset: 2px !important;
 }
 
-/* Tabs and navigation */
-.stApp [role="tab"],
-.stApp [data-baseweb="tab"] {
-    color: #FFFFFF !important;
-    -webkit-text-fill-color: #FFFFFF !important;
-    text-shadow: 1px 1px 3px #111018 !important;
-}
-.stApp [role="tab"][aria-selected="true"] {
-    background: #7652D6 !important;
-    border-radius: 8px !important;
+/* Purple selection controls */
+.stApp [role="radio"][aria-checked="true"],
+.stApp [role="checkbox"][aria-checked="true"] {
+    accent-color: #7B5CE1 !important;
 }
 
-/* Checkbox/radio labels and selection indicators */
-.stApp [data-testid="stCheckbox"] label,
-.stApp [data-testid="stRadio"] label,
-.stApp [data-testid="stCheckbox"] label *,
-.stApp [data-testid="stRadio"] label * {
-    color: #FFFFFF !important;
-    -webkit-text-fill-color: #FFFFFF !important;
-    text-shadow: 1px 1px 3px #111018 !important;
-}
-.stApp input[type="checkbox"],
-.stApp input[type="radio"] {
-    accent-color: #7652D6 !important;
-}
-
-/* Disabled buttons remain legible */
+/* Keep disabled buttons purple but visibly muted */
 .stApp button:disabled {
+    background-color: #A99AE0 !important;
     background: #A99AE0 !important;
     color: #FFFFFF !important;
     -webkit-text-fill-color: #FFFFFF !important;
-    opacity: 0.9 !important;
+    opacity: 0.75 !important;
 }
 </style>
 """, unsafe_allow_html=True)
 
 
-# Clear, crisp typography override: remove shadow/glow effects from all wording.
+# FINAL READABILITY OVERRIDE
 st.markdown("""
 <style>
-/* Use a clean, solid font throughout the app */
+/* Light app background and readable default text */
 .stApp,
-.stApp *,
-[data-testid="stSidebar"],
-[data-testid="stSidebar"] * {
-    font-family: Arial, Helvetica, sans-serif !important;
-    font-synthesis: none !important;
-    text-rendering: optimizeLegibility !important;
-    -webkit-font-smoothing: antialiased !important;
-    -moz-osx-font-smoothing: grayscale !important;
-    text-shadow: none !important;
-    filter: none !important;
+[data-testid="stAppViewContainer"],
+[data-testid="stMain"],
+[data-testid="stMainBlockContainer"] {
+    background: #F3F5F9 !important;
+    color: #202938 !important;
 }
-
-/* Make headings bold and sharp rather than fuzzy */
-.stApp h1, .stApp h2, .stApp h3,
-.stApp h4, .stApp h5, .stApp h6 {
-    font-weight: 700 !important;
-    letter-spacing: 0.1px !important;
-    text-shadow: none !important;
-    filter: none !important;
-}
-
-/* Body copy and labels should be clear and comfortably readable */
-.stApp p, .stApp label, .stApp li,
+.stApp p, .stApp span, .stApp label, .stApp li,
+.stApp h1, .stApp h2, .stApp h3, .stApp h4,
+.stApp h5, .stApp h6,
 .stApp [data-testid="stMarkdownContainer"],
-.stApp [data-testid="stWidgetLabel"],
-.stApp [data-testid="stCaptionContainer"] {
-    font-weight: 500 !important;
+.stApp [data-testid="stCaptionContainer"],
+.stApp [data-testid="stMetricLabel"],
+.stApp [data-testid="stMetricValue"],
+.stApp [data-testid="stAlert"] *,
+.stApp [data-testid="stExpander"] summary,
+.stApp [data-testid="stExpander"] summary *,
+.stApp [data-testid="stCheckbox"] label,
+.stApp [data-testid="stRadio"] label {
+    color: #202938 !important;
+    -webkit-text-fill-color: #202938 !important;
+    opacity: 1 !important;
     text-shadow: none !important;
-    filter: none !important;
 }
 
-/* Keep button wording crisp and strong */
-.stApp button, .stApp button *,
+/* Keep cards, expanders, forms and tables light */
+.stApp [data-testid="stVerticalBlockBorderWrapper"],
+.stApp [data-testid="stExpander"],
+.stApp [data-testid="stPopover"],
+.stApp [data-testid="stForm"],
+.stApp [data-testid="stDataFrame"],
+.stApp [data-testid="stTable"] {
+    background-color: #FFFFFF !important;
+    color: #202938 !important;
+}
+
+/* Inputs and dropdowns: dark text on white backgrounds */
+.stApp input,
+.stApp textarea,
+.stApp [data-baseweb="select"] *,
+.stApp [data-testid="stNumberInput"] *,
+.stApp [data-testid="stTextInput"] *,
+.stApp [data-testid="stTextArea"] *,
+.stApp [data-testid="stDateInput"] *,
+.stApp [data-testid="stTimeInput"] * {
+    background-color: #FFFFFF !important;
+    color: #202938 !important;
+    -webkit-text-fill-color: #202938 !important;
+    opacity: 1 !important;
+}
+.stApp input::placeholder,
+.stApp textarea::placeholder {
+    color: #687487 !important;
+    -webkit-text-fill-color: #687487 !important;
+    opacity: 1 !important;
+}
+.stApp input[type="date"] {
+    color-scheme: light !important;
+}
+
+/* Purple buttons with white labels, including Excel download and form buttons */
+.stApp button,
 .stApp [data-testid="stBaseButton-primary"],
-.stApp [data-testid="stBaseButton-secondary"] {
-    font-family: Arial, Helvetica, sans-serif !important;
-    font-weight: 700 !important;
-    text-shadow: none !important;
-    filter: none !important;
+.stApp [data-testid="stBaseButton-secondary"],
+.stApp [data-testid="stFormSubmitButton"] button,
+.stApp [data-testid="stDownloadButton"] button {
+    background: #7054D8 !important;
+    background-color: #7054D8 !important;
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+    border: 1px solid #5B40C4 !important;
+    border-radius: 10px !important;
+    opacity: 1 !important;
+    font-weight: 650 !important;
+}
+.stApp button *,
+.stApp [data-testid="stBaseButton-primary"] *,
+.stApp [data-testid="stBaseButton-secondary"] *,
+.stApp [data-testid="stFormSubmitButton"] button *,
+.stApp [data-testid="stDownloadButton"] button * {
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+    fill: #FFFFFF !important;
+}
+.stApp button:hover,
+.stApp [data-testid="stDownloadButton"] button:hover {
+    background: #563BC0 !important;
+    background-color: #563BC0 !important;
+    border-color: #452DAA !important;
+}
+.stApp button:disabled {
+    opacity: 0.65 !important;
 }
 
-/* Prevent faded/transparent text */
-.stApp p, .stApp span, .stApp label,
-.stApp [data-testid="stMarkdownContainer"] *,
-.stApp [data-testid="stWidgetLabel"] * {
+/* Money table always uses dark text on a white surface */
+.money-light-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #FFFFFF !important;
+    color: #202938 !important;
+}
+.money-light-table th {
+    background: #EAE8F5 !important;
+    color: #25213A !important;
+}
+.money-light-table td {
+    background: #FFFFFF !important;
+    color: #202938 !important;
+}
+.money-light-table th, .money-light-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #DCE2EB;
+}
+
+/* Improve progress text and checkbox visibility */
+.stApp [role="checkbox"] {
+    accent-color: #7054D8 !important;
+}
+.stApp [data-testid="stProgress"] > div {
+    background-color: #E5E1F4 !important;
+}
+.stApp [data-testid="stProgress"] [role="progressbar"] > div {
+    background-color: #7054D8 !important;
+}
+</style>
+""", unsafe_allow_html=True)
+
+
+# EXTRA VISIBILITY FIX: Streamlit widgets, menus, tabs, and custom HTML
+st.markdown("""
+<style>
+/* General readable text throughout the app */
+.stApp, .stApp * {
+    text-shadow: none !important;
+}
+.stApp [data-testid="stMarkdownContainer"] p,
+.stApp [data-testid="stMarkdownContainer"] li,
+.stApp [data-testid="stMarkdownContainer"] strong,
+.stApp [data-testid="stMarkdownContainer"] em,
+.stApp [data-testid="stWidgetLabel"] p,
+.stApp [data-testid="stWidgetLabel"] label,
+.stApp [data-testid="stCaptionContainer"] p,
+.stApp [data-testid="stHelp"] p {
+    color: #202938 !important;
+    -webkit-text-fill-color: #202938 !important;
+    opacity: 1 !important;
+}
+
+/* Dropdowns, select boxes, multiselects, and their pop-up options */
+.stApp [data-baseweb="select"] input,
+.stApp [data-baseweb="select"] div,
+.stApp [data-baseweb="select"] span,
+.stApp [data-baseweb="popover"] *,
+.stApp [role="listbox"] *,
+.stApp [role="option"] *,
+.stApp [data-testid="stSelectbox"] *,
+.stApp [data-testid="stMultiSelect"] * {
+    color: #202938 !important;
+    -webkit-text-fill-color: #202938 !important;
+    opacity: 1 !important;
+}
+.stApp [role="option"],
+.stApp [role="listbox"],
+.stApp [data-baseweb="popover"] {
+    background-color: #FFFFFF !important;
+}
+
+/* Tabs and expander labels */
+.stApp [data-testid="stTabs"] button,
+.stApp [data-testid="stTabs"] button p,
+.stApp [data-testid="stExpander"] summary,
+.stApp [data-testid="stExpander"] summary span {
+    color: #202938 !important;
+    -webkit-text-fill-color: #202938 !important;
+    opacity: 1 !important;
+}
+
+/* Dataframes and tables */
+.stApp [data-testid="stDataFrame"] *,
+.stApp [data-testid="stTable"] *,
+.stApp table th,
+.stApp table td {
+    color: #202938 !important;
+    -webkit-text-fill-color: #202938 !important;
+}
+.stApp table th { background-color: #EAE8F5 !important; }
+.stApp table td { background-color: #FFFFFF !important; }
+
+/* Links remain clearly visible */
+.stApp a, .stApp a span {
+    color: #563BC0 !important;
+    -webkit-text-fill-color: #563BC0 !important;
+    text-decoration: underline !important;
+}
+
+/* Keep all interactive buttons purple with white text */
+.stApp button,
+.stApp button p,
+.stApp button span,
+.stApp [data-testid="stDownloadButton"] button,
+.stApp [data-testid="stFormSubmitButton"] button {
+    background-color: #7054D8 !important;
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+    opacity: 1 !important;
+}
+.stApp button:hover,
+.stApp [data-testid="stDownloadButton"] button:hover {
+    background-color: #563BC0 !important;
+}
+</style>
+""", unsafe_allow_html=True)
+
+
+# FINAL DATE AND TEXT VISIBILITY FIX
+st.markdown("""
+<style>
+.stApp [data-testid="stDateInput"] label,
+.stApp [data-testid="stDateInput"] label *,
+.stApp [data-testid="stDateInput"] [data-testid="stWidgetLabel"],
+.stApp [data-testid="stDateInput"] [data-testid="stWidgetLabel"] *,
+.stApp [data-testid="stDateInput"] p,
+.stApp [data-testid="stDateInput"] span,
+.stApp [data-testid="stDateInput"] input,
+.stApp [data-testid="stDateInput"] [role="button"],
+.stApp [data-testid="stDateInput"] button {
+    color: #202938 !important;
+    -webkit-text-fill-color: #202938 !important;
+    opacity: 1 !important;
+    text-shadow: none !important;
+}
+.stApp [data-testid="stDateInput"] input,
+.stApp [data-testid="stDateInput"] [data-baseweb="input"],
+.stApp [data-testid="stDateInput"] [data-baseweb="input"] > div {
+    background: #FFFFFF !important;
+    border: 1px solid #8993A4 !important;
+}
+.stApp [data-testid="stDateInput"] svg {
+    fill: #202938 !important;
+    color: #202938 !important;
+}
+.stApp [data-baseweb="calendar"],
+.stApp [data-baseweb="calendar"] *,
+.stApp [data-baseweb="popover"],
+.stApp [data-baseweb="popover"] * {
+    color: #202938 !important;
+    -webkit-text-fill-color: #202938 !important;
+    opacity: 1 !important;
+}
+.stApp [data-baseweb="calendar"],
+.stApp [data-baseweb="popover"] { background: #FFFFFF !important; }
+.stApp [data-testid="stWidgetLabel"],
+.stApp [data-testid="stWidgetLabel"] *,
+.stApp [data-testid="stLabel"],
+.stApp [data-testid="stLabel"] *,
+.stApp label, .stApp label * {
+    color: #202938 !important;
+    -webkit-text-fill-color: #202938 !important;
+    opacity: 1 !important;
+}
+.stApp [data-testid="stDateInput"] input::placeholder {
+    color: #687487 !important;
+    -webkit-text-fill-color: #687487 !important;
     opacity: 1 !important;
 }
 </style>
